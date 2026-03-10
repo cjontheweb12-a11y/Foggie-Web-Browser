@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Foggie Web Browser</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-elevated: #0b1020;
+      --bg-deep: #020617;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2933;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.2);
+      --button: #22c55e;
+      --button-hover: #16a34a;
+      --danger: #f97373;
+      --shadow-strong: 0 22px 45px rgba(0, 0, 0, 0.75);
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+      --transition-fast: 150ms ease-out;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header / Top bar */
+
+    header {
+      background: linear-gradient(to right, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.98));
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      backdrop-filter: blur(16px);
+      position: relative;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      user-select: none;
+    }
+
+    .logo-main {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      display: flex;
+      gap: 3px;
+    }
+
+    .logo-main span:nth-child(1) { color: #22c55e; }
+    .logo-main span:nth-child(2) { color: #60a5fa; }
+    .logo-main span:nth-child(3) { color: #f97316; }
+    .logo-main span:nth-child(4) { color: #e11d48; }
+    .logo-main span:nth-child(5) { color: #a855f7; }
+    .logo-main span:nth-child(6) { color: #facc15; }
+
+    .logo-sub {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+    }
+
+    .top-search {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .top-search input[type="text"] {
+      flex: 1;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: radial-gradient(circle at top left, #020617 0, #020617 40%, #020617 100%);
+      color: var(--text);
+      outline: none;
+      font-size: 13px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+    }
+
+    .top-search input::placeholder {
+      color: #6b7280;
+    }
+
+    .top-search input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+      background: #020617;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--button);
+      color: #020617;
+    }
+
+    .btn-primary:hover {
+      background: var(--button-hover);
+      transform: translateY(-0.5px);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(31, 41, 55, 0.95);
+    }
+
+    .btn-icon {
+      font-size: 14px;
+    }
+
+    /* Layout */
+
+    main {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Center search / Landing */
+
+    .center-hero {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      pointer-events: none;
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .center-logo {
+      font-size: clamp(40px, 6vw, 52px);
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      display: flex;
+      gap: 4px;
+      user-select: none;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .center-logo span:nth-child(1) { color: #22c55e; }
+    .center-logo span:nth-child(2) { color: #60a5fa; }
+    .center-logo span:nth-child(3) { color: #f97316; }
+    .center-logo span:nth-child(4) { color: #e11d48; }
+    .center-logo span:nth-child(5) { color: #a855f7; }
+    .center-logo span:nth-child(6) { color: #facc15; }
+
+    .center-tagline {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+    }
+
+    .center-search-box {
+      width: min(640px, 100%);
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+      margin-top: 8px;
+    }
+
+    .center-search-box input[type="text"] {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+    }
+
+    .center-search-box input::placeholder {
+      color: #6b7280;
+    }
+
+    .center-search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+      background: #020617;
+    }
+
+    .center-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Browser frame */
+
+    #browserFrame {
+      flex: 1;
+      border: none;
+      background: #020617;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Settings modal */
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
+
+    .modal {
+      background: var(--bg-deep);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 18px 18px 14px;
+      width: min(520px, 96vw);
+      box-shadow: var(--shadow-strong);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 4px;
+    }
+
+    .modal-close:hover {
+      color: var(--danger);
+    }
+
+    .modal-section {
+      margin-top: 10px;
+    }
+
+    .modal label {
+      font-size: 12px;
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .modal select,
+    .modal textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #020617;
+      color: var(--text);
+      padding: 7px 9px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .modal select:focus,
+    .modal textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+    }
+
+    .modal textarea {
+      min-height: 120px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      line-height: 1.4;
+    }
+
+    .modal-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .modal-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Chat panel */
+
+    .chat-panel {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      width: 380px;
+      height: 440px;
+      background: radial-gradient(circle at top left, #020617 0, #020617 40%, #020617 100%);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(31, 41, 55, 0.95);
+      box-shadow: var(--shadow-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 40;
+    }
+
+    .chat-header {
+      padding: 6px 10px;
+      background: linear-gradient(to right, #020617, #020617);
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: move;
+      user-select: none;
+      font-size: 11px;
+    }
+
+    .chat-title {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .chat-title-main {
+      font-size: 11px;
+      font-weight: 600;
+      color: #a5b4fc;
+    }
+
+    .chat-title-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .chat-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 4px;
+    }
+
+    .chat-close:hover {
+      color: var(--danger);
+    }
+
+    .chat-body {
+      flex: 1;
+      background: #020617;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-iframe {
+      flex: 1;
+      border: none;
+      width: 100%;
+      background: #020617;
+    }
+
+    .chat-footer {
+      padding: 6px 9px;
+      font-size: 10px;
+      color: var(--muted);
+      background: #020617;
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .btn-chat-toggle {
+      padding-inline: 10px;
+    }
+
+    @media (max-width: 800px) {
+      .chat-panel {
+        width: 90vw;
+        height: 60vh;
+        right: 5vw;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        flex-wrap: wrap;
+        row-gap: 6px;
+      }
+      .logo {
+        order: 1;
+      }
+      .top-search {
+        order: 3;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-main">
+        <span>F</span><span>O</span><span>G</span><span>G</span><span>I</span><span>E</span>
+      </div>
+      <div class="logo-sub">WEB BROWSER</div>
+    </div>
+
+    <form id="topSearchForm" class="top-search">
+      <input
+        id="topSearchInput"
+        type="text"
+        placeholder="Search or enter URL…"
+        autocomplete="off"
+      />
+      <button type="submit" class="btn btn-primary">
+        <span class="btn-icon">➜</span>
+        <span>Go</span>
+      </button>
+    </form>
+
+    <button id="toggleChatBtn" class="btn btn-ghost btn-chat-toggle">
+      <span class="btn-icon">💬</span>
+      <span>ChatGPT</span>
+    </button>
+
+    <button id="settingsBtn" class="btn btn-ghost">
+      <span class="btn-icon">⚙</span>
+      <span>Settings</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- Landing / Center search -->
+    <section id="centerHero" class="center-hero">
+      <div class="center-logo">
+        <span>F</span><span>O</span><span>G</span><span>G</span><span>I</span><span>E</span>
+      </div>
+      <div class="center-tagline">FOGGIE WEB BROWSER • SEARCH • CHAT • TWEAK</div>
+
+      <form id="centerSearchForm" class="center-search-box">
+        <input
+          id="centerSearchInput"
+          type="text"
+          placeholder="Search the web with your chosen engine…"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">
+          <span class="btn-icon">🔍</span>
+          <span>Search</span>
+        </button>
+      </form>
+
+      <div class="center-hint">
+        Engine & ad block rules live in Settings. Your preferences are saved locally.
+      </div>
+    </section>
+
+    <!-- Browser area -->
+    <iframe id="browserFrame"></iframe>
+
+    <!-- ChatGPT panel -->
+    <aside id="chatPanel" class="chat-panel">
+      <div id="chatHeader" class="chat-header">
+        <div class="chat-title">
+          <div class="chat-title-main">Foggie • ChatGPT</div>
+          <div class="chat-title-sub">Drag to move • Separate from the main browser</div>
+        </div>
+        <button id="chatCloseBtn" class="chat-close">✕</button>
+      </div>
+      <div class="chat-body">
+        <!-- Replace this URL with any chat UI you prefer -->
+        <iframe
+          class="chat-iframe"
+          src="https://chat.openai.com"
+          title="ChatGPT"
+        ></iframe>
+      </div>
+      <div class="chat-footer">
+        This panel is just a shell. Authentication & usage follow ChatGPT’s own site.
+      </div>
+    </aside>
+  </main>
+
+  <!-- Settings modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Foggie Settings</div>
+          <div class="modal-subtitle">Tune your search engine and ad blocking rules.</div>
+        </div>
+        <button id="settingsCloseBtn" class="modal-close">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <label for="searchEngineSelect">Search engine</label>
+        <select id="searchEngineSelect">
+          <option value="google">Google</option>
+          <option value="bing">Bing</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="yahoo">Yahoo</option>
+          <option value="youtube">YouTube</option>
+        </select>
+        <div class="modal-hint">
+          This controls how plain text queries are turned into search URLs.
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <label for="adblockTextarea">Ad block rules (CSS selectors, one per line)</label>
+        <textarea id="adblockTextarea" spellcheck="false"></textarea>
+        <div class="modal-hint">
+          Example:
+          <br>#ad<br>.ads<br>.sponsor<br>div[id*="ad"]
+          <br />These are injected as <code>selector { display: none !important; }</code> on pages that allow it.
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="settingsCancelBtn" class="btn btn-ghost">Cancel</button>
+        <button id="settingsSaveBtn" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Settings & state ----------
+
+    const SETTINGS_KEY = "foggie_settings_v1";
+    const defaultSettings = {
+      searchEngine: "google",
+      adblockRules: [
+        "#ad",
+        ".ads",
+        ".ads-banner",
+        ".sponsor",
+        "div[id*=\"ad\"]"
+      ].join("\n")
+    };
+
+    let settings = loadSettings();
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return { ...defaultSettings };
+        const parsed = JSON.parse(raw);
+        return { ...defaultSettings, ...parsed };
+      } catch {
+        return { ...defaultSettings };
+      }
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    // ---------- Search engine handling ----------
+
+    function buildSearchUrl(engine, query) {
+      const q = encodeURIComponent(query);
+      switch (engine) {
+        case "bing":
+          return `https://www.bing.com/search?q=${q}`;
+        case "duckduckgo":
+          return `https://duckduckgo.com/?q=${q}`;
+        case "yahoo":
+          return `https://search.yahoo.com/search?p=${q}`;
+        case "youtube":
+          return `https://www.youtube.com/results?search_query=${q}`;
+        case "google":
+        default:
+          return `https://www.google.com/search?q=${q}`;
+      }
+    }
+
+    function isProbablyUrl(text) {
+      return text.includes(".") && !text.includes(" ");
+    }
+
+    function normalizeUrlOrSearch(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return null;
+
+      if (isProbablyUrl(trimmed)) {
+        if (!/^https?:\/\//i.test(trimmed)) {
+          return "https://" + trimmed;
+        }
+        return trimmed;
+      }
+      return buildSearchUrl(settings.searchEngine, trimmed);
+    }
+
+    // ---------- DOM refs ----------
+
+    const frame = document.getElementById("browserFrame");
+    const centerHero = document.getElementById("centerHero");
+
+    const topSearchForm = document.getElementById("topSearchForm");
+    const topSearchInput = document.getElementById("topSearchInput");
+
+    const centerSearchForm = document.getElementById("centerSearchForm");
+    const centerSearchInput = document.getElementById("centerSearchInput");
+
+    const settingsModal = document.getElementById("settingsModal");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsCloseBtn = document.getElementById("settingsCloseBtn");
+    const settingsCancelBtn = document.getElementById("settingsCancelBtn");
+    const settingsSaveBtn = document.getElementById("settingsSaveBtn");
+    const searchEngineSelect = document.getElementById("searchEngineSelect");
+    const adblockTextarea = document.getElementById("adblockTextarea");
+
+    const chatPanel = document.getElementById("chatPanel");
+    const chatHeader = document.getElementById("chatHeader");
+    const chatCloseBtn = document.getElementById("chatCloseBtn");
+    const toggleChatBtn = document.getElementById("toggleChatBtn");
+
+    // ---------- Navigation ----------
+
+    function navigateFromValue(value) {
+      const url = normalizeUrlOrSearch(value);
+      if (!url) return;
+      frame.src = url;
+      centerHero.classList.add("hidden");
+    }
+
+    topSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      navigateFromValue(topSearchInput.value);
+    });
+
+    centerSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = centerSearchInput.value;
+      topSearchInput.value = val;
+      navigateFromValue(val);
+    });
+
+    // ---------- Ad block injection (CSS-based) ----------
+
+    function getAdblockSelectors() {
+      return settings.adblockRules
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0 && !l.startsWith("//") && !l.startsWith("!"));
+    }
+
+    function injectAdblock(doc) {
+      const selectors = getAdblockSelectors();
+      if (!selectors.length) return;
+
+      const style = doc.createElement("style");
+      style.textContent = selectors
+        .map((sel) => `${sel} { display: none !important; }`)
+        .join("\n");
+      doc.head.appendChild(style);
+    }
+
+    frame.addEventListener("load", () => {
+      try {
+        const doc = frame.contentDocument || frame.contentWindow.document;
+        if (!doc) return;
+        injectAdblock(doc);
+      } catch {
+        // Cross-origin pages can't be modified – normal browser security.
+      }
+    });
+
+    // ---------- Settings modal logic ----------
+
+    function openSettings() {
+      searchEngineSelect.value = settings.searchEngine;
+      adblockTextarea.value = settings.adblockRules;
+      settingsModal.classList.remove("hidden");
+    }
+
+    function closeSettings() {
+      settingsModal.classList.add("hidden");
+    }
+
+    settingsBtn.addEventListener("click", openSettings);
+    settingsCloseBtn.addEventListener("click", closeSettings);
+    settingsCancelBtn.addEventListener("click", closeSettings);
+
+    settingsSaveBtn.addEventListener("click", () => {
+      settings.searchEngine = searchEngineSelect.value;
+      settings.adblockRules = adblockTextarea.value;
+      saveSettings();
+      closeSettings();
+      if (frame.src) {
+        const current = frame.src;
+        frame.src = current; // reload to re-apply adblock
+      }
+    });
+
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) {
+        closeSettings();
+      }
+    });
+
+    // ---------- Chat panel: toggle + drag ----------
+
+    toggleChatBtn.addEventListener("click", () => {
+      chatPanel.classList.toggle("hidden");
+    });
+
+    chatCloseBtn.addEventListener("click", () => {
+      chatPanel.classList.add("hidden");
+    });
+
+    let isDragging = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+
+    chatHeader.addEventListener("mousedown", (e) => {
+      isDragging = true;
+      const rect = chatPanel.getBoundingClientRect();
+      dragOffsetX = e.clientX - rect.left;
+      dragOffsetY = e.clientY - rect.top;
+      document.body.style.userSelect = "none";
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      const x = e.clientX - dragOffsetX;
+      const y = e.clientY - dragOffsetY;
+      chatPanel.style.left = x + "px";
+      chatPanel.style.top = y + "px";
+      chatPanel.style.right = "auto";
+      chatPanel.style.bottom = "auto";
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDragging = false;
+      document.body.style.userSelect = "";
+    });
+
+    // ---------- Initialize UI with settings ----------
+
+    (function init() {
+      searchEngineSelect.value = settings.searchEngine;
+      adblockTextarea.value = settings.adblockRules;
+    })();
+  </script>
+</body>
+</html>
